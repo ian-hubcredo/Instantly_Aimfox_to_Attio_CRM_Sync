@@ -1,0 +1,143 @@
+{
+  "name": "instantly to attio",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "instantly-to-attio",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -224,
+        192
+      ],
+      "id": "56fdb311-ab72-43ef-8f3e-6204acbde520",
+      "name": "Webhook",
+      "webhookId": "<REDACTED_WEBHOOK_ID>"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.attio.com/v2/objects/companies/records",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <ATTIO_API_KEY>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"data\": {\n    \"values\": {\n      \"domains\": [\n        \"attio.com\"\n      ],\n      \"name\": \"Attio\",\n      \"description\": \"Customer relationship magic\",\n      \"primary_location\": \"1 Infinite Loop, Cupertino, CA, 95014, US\"\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        192
+      ],
+      "id": "b73ec502-a928-424b-a300-23c39680a981",
+      "name": "Create Company"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.attio.com/v2/objects/people/records",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <ATTIO_API_KEY>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"data\": {\n    \"values\": {\n      \"email_addresses\": [\n        \"<REDACTED_EMAIL>\"\n      ],\n      \"name\": [\n        {\n          \"first_name\": \"John\",\n          \"last_name\": \"Smith\",\n          \"full_name\": \"John Smith\"\n        }\n      ],\n      \"description\": \"Developer met at event\",\n      \"company\": [\n        {\n          \"target_object\": \"companies\",\n          \"target_record_id\": \"{{ $json.data.id.record_id }}\"\n        }\n      ],\n      \"primary_location\": [\n        {\n          \"line_1\": \"1 Infinite Loop\",\n          \"line_2\": null,\n          \"line_3\": null,\n          \"line_4\": null,\n          \"locality\": \"Cupertino\",\n          \"region\": \"CA\",\n          \"postcode\": \"95014\",\n          \"country_code\": \"US\",\n          \"latitude\": \"37.331741\",\n          \"longitude\": \"-122.030333\"\n        }\n      ],\n      \"linkedin\": \"<REDACTED_LINKEDIN_URL>\"\n    }\n  }\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        192
+      ],
+      "id": "382f2c10-eff2-4d42-8830-4929192b227c",
+      "name": "Create Record"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.attio.com/v2/objects/people/records/query",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <ATTIO_API_KEY>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"filter\": {\n    \"email_addresses\": {\n      \"email_address\": {\n        \"$eq\": \"<REDACTED_EMAIL>\"\n      }\n    }\n  },\n  \"limit\": 1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "4ad62d0d-560c-4d0c-9789-38f5ade83fdd",
+      "name": "Query Record using Email"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "aimfox-attio",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -224,
+        464
+      ],
+      "id": "83f95940-b13d-4f3b-a241-d2d42427585e",
+      "name": "Webhook1",
+      "webhookId": "<REDACTED_WEBHOOK_ID>"
+    }
+  ],
+  "connections": {
+    "Create Company": {
+      "main": [
+        [
+          {
+            "node": "Create Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Record using Email": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 2,
+  "meta": null
+}
